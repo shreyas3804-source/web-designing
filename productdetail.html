@@ -1,0 +1,110 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Product Detail - StyleHub</title>
+  <link rel="stylesheet" href="style.css">
+  <style>
+    .detail-container {
+      max-width: 800px;
+      margin: 2rem auto;
+      display: flex;
+      gap: 2rem;
+      background: #fff;
+      padding: 2rem;
+      border-radius: 8px;
+      box-shadow: 0 2px 6px rgba(0,0,0,0.1);
+    }
+    .detail-container img {
+      width: 50%;
+      border-radius: 6px;
+      object-fit: cover;
+    }
+    .detail-info h2 { margin: 0 0 1rem; }
+    .detail-info button {
+      margin-top: 1rem;
+      padding: 0.5rem 1rem;
+      background: var(--accent);
+      color: #fff;
+      border: none;
+      border-radius: 4px;
+      cursor: pointer;
+    }
+    .detail-info button:hover { background: var(--pink-600); }
+  </style>
+</head>
+<body>
+
+<header class="navbar">
+  <h1><a href="index.html">StyleHub</a></h1>
+  <nav>
+    <a href="index.html">Home</a>
+    <a href="products.html">Products</a>
+    <a href="cart.html">Cart</a>
+    <a href="login.html">Login</a>
+  </nav>
+</header>
+
+<main class="container">
+  <div class="detail-container">
+    <img id="prod-img" src="" alt="">
+    <div class="detail-info">
+      <h2 id="prod-name"></h2>
+      <p id="prod-price" style="font-weight:bold;"></p>
+      <p id="prod-desc"></p>
+      <button onclick="addToCart(prodId)">Add to Cart</button>
+    </div>
+  </div>
+</main>
+
+<footer>
+  <p>© 2025 StyleHub</p>
+</footer>
+
+<script>
+  // Same product list as in products.html
+  const products = [
+    {id:1, name:'Men T-Shirt', price:499, img:'https://guysworld.in/wp-content/uploads/2019/03/71ygO38MHFL._UL1500_-1.jpg', category:'men', desc:'Soft cotton T-shirt for men.'},
+    {id:2, name:'Men Jeans', price:1299, img:'https://via.placeholder.com/200x180?text=Men+Jeans', category:'men', desc:'Comfort-fit denim jeans.'},
+    {id:3, name:'Women Dress', price:1599, img:'https://via.placeholder.com/200x180?text=Women+Dress', category:'women', desc:'Elegant dress for parties.'},
+    {id:4, name:'Women Top', price:899, img:'https://via.placeholder.com/200x180?text=Women+Top', category:'women', desc:'Trendy top for everyday wear.'},
+    {id:5, name:'Kids Shirt', price:399, img:'https://via.placeholder.com/200x180?text=Kids+Shirt', category:'kids', desc:'Cute shirt for kids.'},
+    {id:6, name:'Kids Shorts', price:299, img:'https://via.placeholder.com/200x180?text=Kids+Shorts', category:'kids', desc:'Soft cotton shorts for kids.'},
+    {id:7, name:'Watch', price:1999, img:'https://via.placeholder.com/200x180?text=Watch', category:'accessories', desc:'Stylish wrist watch.'},
+    {id:8, name:'Cap', price:299, img:'https://via.placeholder.com/200x180?text=Cap', category:'accessories', desc:'Trendy cap for all seasons.'}
+  ];
+
+  let prodId;
+  function loadDetail(){
+    const params = new URLSearchParams(window.location.search);
+    prodId = parseInt(params.get('id'));
+    const product = products.find(p => p.id === prodId);
+    if(!product){
+      document.querySelector('main').innerHTML = '<h2>Product not found</h2>';
+      return;
+    }
+    document.getElementById('prod-img').src = product.img;
+    document.getElementById('prod-name').textContent = product.name;
+    document.getElementById('prod-price').textContent = "₹" + product.price;
+    document.getElementById('prod-desc').textContent = product.desc;
+  }
+
+  function addToCart(id){
+    const product = products.find(p => p.id === id);
+    let cart = JSON.parse(localStorage.getItem('cart')) || [];
+    const existing = cart.find(item => item.id === id);
+    if(existing){
+      existing.qty++;
+    } else {
+      cart.push({id: product.id, name: product.name, price: product.price, qty:1});
+    }
+    localStorage.setItem('cart', JSON.stringify(cart));
+    alert(product.name + " added to cart!");
+  }
+
+  loadDetail();
+</script>
+
+</body>
+</html>

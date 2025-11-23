@@ -1,0 +1,160 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Shipping Details - StyleHub</title>
+  <link rel="stylesheet" href="css/style.css">
+  <style>
+    body { font-family: Arial, sans-serif; background: #fff0f5; color: #333; }
+    .shipping-container {
+      max-width: 700px;
+      margin: 3rem auto;
+      background: #fff0f5;
+      padding: 2rem;
+      border-radius: 12px;
+      box-shadow: 0 8px 24px rgba(120,60,80,0.08);
+    }
+    h2 { color: #ff69b4; text-align:center; margin-bottom:1rem; }
+    label { font-weight:600; display:block; margin-top:0.8rem; }
+    input, textarea { width:100%; padding:0.5rem; margin-top:0.3rem; border-radius:6px; border:1px solid #ffb6c1; }
+    .btn { display:block; width:100%; margin-top:1.5rem; background:#ff69b4; color:white; border:none; padding:0.7rem; border-radius:6px; cursor:pointer; font-size:1rem; }
+    .btn:hover { background:#ff1493; }
+    .cart-summary {
+      margin-bottom: 2rem;
+      padding: 1rem;
+      background: #ffe4e1;
+      border-radius: 8px;
+    }
+    .cart-summary table { width:100%; border-collapse: collapse; margin-top:0.5rem; }
+    .cart-summary th, .cart-summary td { padding: 0.5rem; border-bottom: 1px solid #f2dede; text-align:left; }
+    .total { text-align:right; font-weight:700; color: #ff1493; margin-top:0.5rem; }
+    .error { color:red; font-size:0.9rem; margin-top:4px; }
+    h3 { margin-top:1.5rem; color:#ff69b4; }
+  </style>
+</head>
+<body>
+
+  <header class="navbar">
+    <h1><a href="index.html">StyleHub</a></h1>
+    <nav>
+      <a href="index.html">Home</a>
+      <a href="products.html">Products</a>
+      <a href="cart.html">Cart</a>
+      <a href="login.html">Login</a>
+    </nav>
+  </header>
+
+  <main class="container shipping-container">
+    <h2>Shipping & Payment</h2>
+
+    <!-- Cart Summary -->
+    <div class="cart-summary" id="cart-summary">
+      <h3>Order Summary</h3>
+      <table>
+        <thead>
+          <tr><th>Product</th><th>Qty</th><th>Price</th></tr>
+        </thead>
+        <tbody id="summary-list"></tbody>
+      </table>
+      <p class="total">Total: ₹<span id="summary-total">0</span></p>
+    </div>
+
+    <!-- Shipping Form -->
+    <form id="shipping-form" novalidate>
+      <label for="fullname">Full Name:</label>
+      <input type="text" id="fullname" name="fullname" required>
+      <div class="error" id="err-name"></div>
+
+      <label for="email">Email:</label>
+      <input type="email" id="email" name="email" required>
+      <div class="error" id="err-email"></div>
+
+      <label for="address">Address:</label>
+      <textarea id="address" name="address" rows="3" required></textarea>
+      <div class="error" id="err-address"></div>
+
+      <label for="city">City:</label>
+      <input type="text" id="city" name="city" required>
+      <div class="error" id="err-city"></div>
+
+      <label for="state">State:</label>
+      <input type="text" id="state" name="state" required>
+      <div class="error" id="err-state"></div>
+
+      <label for="zip">ZIP / Postal Code:</label>
+      <input type="text" id="zip" name="zip" required>
+      <div class="error" id="err-zip"></div>
+
+      <label for="phone">Phone Number:</label>
+      <input type="tel" id="phone" name="phone" placeholder="+91 98765 43210" required>
+      <div class="error" id="err-phone"></div>
+
+      <h3>Payment Method</h3>
+      <label><input type="radio" name="payment" value="cod" checked> Cash on Delivery</label><br>
+      <label><input type="radio" name="payment" value="card"> Credit / Debit Card</label>
+
+      <button type="submit" class="btn">Place Order</button>
+    </form>
+  </main>
+
+  <footer style="text-align:center; margin-top:2rem;">
+    <p>© 2025 StyleHub</p>
+  </footer>
+
+  <script>
+    // ===== Load cart items =====
+    const summaryList = document.getElementById('summary-list');
+    const summaryTotal = document.getElementById('summary-total');
+    let total = 0;
+    const cart = JSON.parse(localStorage.getItem('cart')) || [];
+
+    if(cart.length){
+      cart.forEach(item => {
+        const tr = document.createElement('tr');
+        tr.innerHTML = `<td>${item.name}</td><td>${item.qty}</td><td>₹${item.price * item.qty}</td>`;
+        summaryList.appendChild(tr);
+        total += item.price * item.qty;
+      });
+    } else {
+      summaryList.innerHTML = '<tr><td colspan="3" style="text-align:center;">Your cart is empty</td></tr>';
+      document.getElementById('shipping-form').style.display = 'none';
+    }
+    summaryTotal.textContent = total;
+
+    // ===== Form validation =====
+    document.getElementById('shipping-form').addEventListener('submit', function(e){
+      e.preventDefault();
+      let valid = true;
+      document.querySelectorAll('.error').forEach(el => el.textContent='');
+
+      const name = document.getElementById('fullname').value.trim();
+      const email = document.getElementById('email').value.trim();
+      const address = document.getElementById('address').value.trim();
+      const city = document.getElementById('city').value.trim();
+      const state = document.getElementById('state').value.trim();
+      const zip = document.getElementById('zip').value.trim();
+      const phone = document.getElementById('phone').value.trim();
+
+      const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+      const zipRegex = /^\d{5,6}$/;
+      const phoneRegex = /^\+?\d{10,13}$/;
+
+      if(!name){ document.getElementById('err-name').textContent="Full name required"; valid=false; }
+      if(!emailRegex.test(email)){ document.getElementById('err-email').textContent="Invalid email"; valid=false; }
+      if(!address){ document.getElementById('err-address').textContent="Address required"; valid=false; }
+      if(!city){ document.getElementById('err-city').textContent="City required"; valid=false; }
+      if(!state){ document.getElementById('err-state').textContent="State required"; valid=false; }
+      if(!zipRegex.test(zip)){ document.getElementById('err-zip').textContent="Invalid ZIP"; valid=false; }
+      if(!phoneRegex.test(phone)){ document.getElementById('err-phone').textContent="Invalid phone number"; valid=false; }
+
+      if(valid){
+        const customer = { name, email, address, city, state, zip, phone, payment: document.querySelector('input[name="payment"]:checked').value };
+        localStorage.setItem('customer', JSON.stringify(customer));
+        window.location.href = 'thankyou.html';
+      }
+    });
+  </script>
+
+</body>
+</html>

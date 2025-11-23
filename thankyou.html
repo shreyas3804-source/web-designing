@@ -1,0 +1,80 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Thank You - StyleHub</title>
+  <link rel="stylesheet" href="style.css">
+  <style>
+    .thankyou {
+      max-width: 600px;
+      margin: 4rem auto;
+      background: var(--card-bg);
+      padding: 2rem;
+      border-radius: 12px;
+      text-align: center;
+      box-shadow: 0 8px 24px rgba(120,60,80,0.08);
+    }
+    .thankyou h1 { color: var(--pink-700); }
+    .customer-info, .order-summary { text-align: left; margin-top: 1.5rem; }
+    .order-summary table { width: 100%; border-collapse: collapse; }
+    .order-summary th, .order-summary td { padding: 0.6rem; border-bottom: 1px solid #f2e8ea; }
+  </style>
+</head>
+<body>
+
+  <main class="container">
+    <div class="thankyou">
+      <h1>Thank You for Your Order! 🌸</h1>
+      <p>Your order has been successfully placed.</p>
+
+      <div class="customer-info">
+        <h3>Customer Details:</h3>
+        <p id="cust-name"></p>
+        <p id="cust-email"></p>
+        <p id="cust-phone"></p>
+        <p id="cust-address"></p>
+      </div>
+
+      <div class="order-summary">
+        <h3>Order Summary:</h3>
+        <table>
+          <thead>
+            <tr><th>Product</th><th>Qty</th><th>Price</th></tr>
+          </thead>
+          <tbody id="order-items"></tbody>
+        </table>
+        <p style="text-align:right; font-weight:bold;">Total: ₹<span id="order-total"></span></p>
+      </div>
+    </div>
+  </main>
+
+  <script>
+    // Load customer info
+    const customer = JSON.parse(localStorage.getItem('customer'));
+    const cart = JSON.parse(localStorage.getItem('cart')) || [];
+
+    if(customer){
+      document.getElementById('cust-name').textContent = "Name: " + customer.name;
+      document.getElementById('cust-email').textContent = "Email: " + customer.email;
+      document.getElementById('cust-phone').textContent = "Phone: " + customer.phone;
+      document.getElementById('cust-address').textContent = "Address: " + customer.address;
+    }
+
+    // Load order summary
+    const tbody = document.getElementById('order-items');
+    let total = 0;
+    cart.forEach(item => {
+      const tr = document.createElement('tr');
+      tr.innerHTML = `<td>${item.name}</td><td>${item.qty}</td><td>₹${item.price * item.qty}</td>`;
+      tbody.appendChild(tr);
+      total += item.price * item.qty;
+    });
+    document.getElementById('order-total').textContent = total;
+
+    // Clear cart after order
+    localStorage.removeItem('cart');
+  </script>
+
+</body>
+</html>

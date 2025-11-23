@@ -1,0 +1,119 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Cart - StyleHub</title>
+  <link rel="stylesheet" href="style.css">
+  <style>
+    .remove-btn { 
+      background: transparent; 
+      border: 1px solid rgba(255,107,153,0.3); 
+      color: var(--pink-700); 
+      padding: 0.3rem 0.5rem; 
+      border-radius: 6px; 
+      cursor: pointer; 
+    }
+    .remove-btn:hover { background: var(--pink-50); }
+    #cart-summary { 
+      text-align: right; 
+      margin-top: 1rem; 
+      font-size: 1.2rem; 
+      font-weight: 700; 
+      color: var(--pink-700);
+    }
+    .disabled { opacity: 0.6; cursor: not-allowed; }
+  </style>
+</head>
+<body>
+
+  <!-- ===== NAVBAR ===== -->
+  <header class="navbar">
+    <h1><a href="index.html">StyleHub</a></h1>
+    <nav>
+      <a href="index.html">Home</a>
+      <a href="products.html">Products</a>
+      <a href="cart.html" class="active">Cart</a>
+      <a href="login.html">Login</a>
+    </nav>
+  </header>
+
+  <main class="container">
+    <h2>Your Cart</h2>
+
+    <table id="cart-table">
+      <thead>
+        <tr>
+          <th>Product</th>
+          <th>Qty</th>
+          <th>Price</th>
+          <th>Action</th>
+        </tr>
+      </thead>
+      <tbody id="cart-body">
+        <!-- Cart items will load here -->
+      </tbody>
+    </table>
+
+    <div id="cart-summary">Total: ₹<span id="total">0</span></div>
+
+    <div style="text-align:right; margin-top:1.5rem;">
+      <a href="shipping.html" class="btn" id="checkout-btn">Proceed to Checkout</a>
+    </div>
+
+  </main>
+
+  <footer>
+    <p>© 2025 StyleHub</p>
+  </footer>
+
+  <script>
+    // ===== Load Cart =====
+    let cart = JSON.parse(localStorage.getItem('cart')) || [];
+    const cartBody = document.getElementById('cart-body');
+    const totalEl = document.getElementById('total');
+    const checkoutBtn = document.getElementById('checkout-btn');
+
+    function renderCart() {
+      cartBody.innerHTML = '';
+      let total = 0;
+
+      if(cart.length === 0){
+        cartBody.innerHTML = '<tr><td colspan="4" style="text-align:center;">Your cart is empty</td></tr>';
+        totalEl.textContent = 0;
+        checkoutBtn.classList.add('disabled');
+        checkoutBtn.style.pointerEvents = "none";
+        checkoutBtn.textContent = "Cart is Empty";
+        return;
+      }
+
+      checkoutBtn.classList.remove('disabled');
+      checkoutBtn.style.pointerEvents = "auto";
+      checkoutBtn.textContent = "Proceed to Checkout";
+
+      cart.forEach(item => {
+        const tr = document.createElement('tr');
+        tr.innerHTML = `
+          <td>${item.name}</td>
+          <td>${item.qty}</td>
+          <td>₹${item.price * item.qty}</td>
+          <td><button class="remove-btn" onclick="removeItem(${item.id})">Remove</button></td>
+        `;
+        cartBody.appendChild(tr);
+        total += item.price * item.qty;
+      });
+
+      totalEl.textContent = total;
+    }
+
+    function removeItem(id){
+      cart = cart.filter(item => item.id !== id);
+      localStorage.setItem('cart', JSON.stringify(cart));
+      renderCart();
+    }
+
+    renderCart();
+  </script>
+
+</body>
+</html>
